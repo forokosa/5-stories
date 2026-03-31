@@ -1,11 +1,7 @@
-*
+bin/
+obj/
 
-!ViewModel/
-!Models/
+*.sln
 
-!.gitignore
-
-!ViewModel/ViewModel.cs
-!Models/FoodModel.cs
-!Models/MealGroup.cs
-!5историй.txt
+.qwen/
+.gitignore
