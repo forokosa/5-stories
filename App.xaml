@@ -4,6 +4,11 @@
              xmlns:local="clr-namespace:calories_trecker"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-         
+        <SolidColorBrush x:Key="AppBackground" Color="#F5F5F5"/>
+        <SolidColorBrush x:Key="PrimaryText" Color="#333333"/>
+        <SolidColorBrush x:Key="SecondaryText" Color="#666666"/>
+        <SolidColorBrush x:Key="CardBackground" Color="White"/>
+        <SolidColorBrush x:Key="EditBackground" Color="#FFC107"/>
+        <SolidColorBrush x:Key="DeleteBackground" Color="#F44336"/>
     </Application.Resources>
 </Application>
