@@ -1,31 +1,35 @@
-﻿using System.Text;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using calories_trecker.Views;
 
 namespace calories_trecker;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
-    private MainViewModel vm = new();
+    private MainViewModel vm = null!;
+    private readonly Services.AppNavigationService _navigationService;
 
     public MainWindow()
     {
         InitializeComponent();
+
+        _navigationService = new Services.AppNavigationService(this);
+
+        vm = new MainViewModel(_navigationService);
+        _navigationService.SetMainViewModel(vm);
+
         DataContext = vm;
     }
 
-    private void Add_Click(object sender, RoutedEventArgs e)
+    private void AddMeal_Click(object sender, RoutedEventArgs e)
     {
-        vm.AddFood();
+        if (sender is Button button && button.Tag is string mealType)
+        {
+            var addMealWindow = new AddMealWindow(this, mealType, vm);
+            if (addMealWindow.ShowDialog() == true)
+            {
+                // Data binding takes care of updates automatically
+            }
+        }
     }
 }

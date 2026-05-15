@@ -1,48 +1,236 @@
 ﻿<Window x:Class="calories_trecker.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Калории" Height="450" Width="400">
+        xmlns:local="clr-namespace:calories_trecker"
+        Title="Трекер калорий" Height="900" Width="450"
+        Background="#F5F5F5">
+    <Window.Resources>
+        <Style x:Key="RoundedSmallButton" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
 
-    <StackPanel Margin="10">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-        <TextBlock Text="Название"/>
-        <TextBox Text="{Binding FoodName}" Margin="0,0,0,5"/>
+        <Border Grid.Row="0" Background="#4CAF50" Padding="20,15">
+            <StackPanel>
+                <TextBlock Text="Трекер калорий" FontSize="24" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Ваш дневник питания" FontSize="14" Foreground="#E8F5E9" Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
 
-        <TextBlock Text="Вес (г)"/>
-        <TextBox Text="{Binding Weight}" Margin="0,0,0,5"/>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="15">
 
-        <TextBlock Text="Калории"/>
-        <TextBox Text="{Binding Calories}" Margin="0,0,0,5"/>
-
-        <TextBlock Text="Приём пищи"/>
-        <ComboBox SelectedValue="{Binding MealTime}"
-                  SelectedValuePath="Content"
-                  Margin="0,0,0,5">
-            <ComboBoxItem Content="Завтрак"/>
-            <ComboBoxItem Content="Обед"/>
-            <ComboBoxItem Content="Ужин"/>
-            <ComboBoxItem Content="Перекус"/>
-        </ComboBox>
-
-        <Button Content="Добавить"
-                Click="Add_Click"
-                Margin="0,0,0,10"/>
-
-        <ListBox ItemsSource="{Binding Foods}">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Margin="0,5">
-                        <TextBlock Text="{Binding Name}"/>
-                        <TextBlock Text="{Binding Weight, StringFormat=Вес: {0} г}"/>
-                        <TextBlock Text="{Binding Calories, StringFormat=Калории: {0}}"/>
-                        <TextBlock Text="{Binding MealTime, StringFormat=Приём: {0}}"/>
+                <Border Background="White" Padding="20" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Сегодня" FontSize="18" FontWeight="Bold" Foreground="#333333"/>
+                        <Grid Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Калории" FontSize="12" Foreground="#666666"/>
+                                <TextBlock Text="{Binding TotalCalories, StringFormat={}{0}}"
+                                           FontSize="20" FontWeight="Bold" Foreground="#4CAF50"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Белки" FontSize="12" Foreground="#666666"/>
+                                <TextBlock Text="0 г" FontSize="20" FontWeight="Bold" Foreground="#2196F3"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Продуктов" FontSize="12" Foreground="#666666"/>
+                                <TextBlock Text="{Binding TotalProducts, StringFormat={}{0}}"
+                                           FontSize="20" FontWeight="Bold" Foreground="#FF9800"/>
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+                </Border>
 
-        <TextBlock Text="Всего калорий:" Margin="0,10,0,0"/>
-        <TextBlock Text="{Binding TotalCalories}" FontSize="16"/>
+                <TextBlock Text="Приёмы пищи" FontSize="16" FontWeight="Bold" Foreground="#333333" Margin="0,0,0,10"/>
 
-    </StackPanel>
+                <Border x:Name="BreakfastCard" Background="White" Padding="15" Margin="0,0,0,10"
+                        local:MouseBehavior.MouseLeftButtonUpCommand="{Binding ShowMealDetailsCommand}"
+                        local:MouseBehavior.MouseLeftButtonUpCommandParameter="Завтрак"
+                        Cursor="Hand">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Завтрак" FontSize="18" FontWeight="Bold" Foreground="#333333"/>
+                            <TextBlock Text="{Binding Breakfast.Calories, StringFormat={}{0} ккал}"
+                                       FontSize="14" Foreground="#666666" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding Breakfast.Count, StringFormat={}{0} продуктов}"
+                                       FontSize="12" Foreground="#999999" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="+" FontSize="24" FontWeight="Bold"
+                                Width="40" Height="40"
+                                Background="#4CAF50" Foreground="White" BorderThickness="0"
+                                Cursor="Hand"
+                                Style="{StaticResource RoundedSmallButton}"
+                                Command="{Binding ShowAddMealCommand}"
+                                CommandParameter="Завтрак"/>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LunchCard" Background="White" Padding="15" Margin="0,0,0,10"
+                        local:MouseBehavior.MouseLeftButtonUpCommand="{Binding ShowMealDetailsCommand}"
+                        local:MouseBehavior.MouseLeftButtonUpCommandParameter="Обед"
+                        Cursor="Hand">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Обед" FontSize="18" FontWeight="Bold" Foreground="#333333"/>
+                            <TextBlock Text="{Binding Lunch.Calories, StringFormat={}{0} ккал}"
+                                       FontSize="14" Foreground="#666666" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding Lunch.Count, StringFormat={}{0} продуктов}"
+                                       FontSize="12" Foreground="#999999" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="+" FontSize="24" FontWeight="Bold"
+                                Width="40" Height="40"
+                                Background="#2196F3" Foreground="White" BorderThickness="0"
+                                Cursor="Hand"
+                                Style="{StaticResource RoundedSmallButton}"
+                                Command="{Binding ShowAddMealCommand}"
+                                CommandParameter="Обед"/>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="DinnerCard" Background="White" Padding="15" Margin="0,0,0,10"
+                        local:MouseBehavior.MouseLeftButtonUpCommand="{Binding ShowMealDetailsCommand}"
+                        local:MouseBehavior.MouseLeftButtonUpCommandParameter="Ужин"
+                        Cursor="Hand">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Ужин" FontSize="18" FontWeight="Bold" Foreground="#333333"/>
+                            <TextBlock Text="{Binding Dinner.Calories, StringFormat={}{0} ккал}"
+                                       FontSize="14" Foreground="#666666" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding Dinner.Count, StringFormat={}{0} продуктов}"
+                                       FontSize="12" Foreground="#999999" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="+" FontSize="24" FontWeight="Bold"
+                                Width="40" Height="40"
+                                Background="#9C27B0" Foreground="White" BorderThickness="0"
+                                Cursor="Hand"
+                                Style="{StaticResource RoundedSmallButton}"
+                                Command="{Binding ShowAddMealCommand}"
+                                CommandParameter="Ужин"/>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SnackCard" Background="White" Padding="15" Margin="0,0,0,10"
+                        local:MouseBehavior.MouseLeftButtonUpCommand="{Binding ShowMealDetailsCommand}"
+                        local:MouseBehavior.MouseLeftButtonUpCommandParameter="Перекус"
+                        Cursor="Hand">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Перекус" FontSize="18" FontWeight="Bold" Foreground="#333333"/>
+                            <TextBlock Text="{Binding Snack.Calories, StringFormat={}{0} ккал}"
+                                       FontSize="14" Foreground="#666666" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding Snack.Count, StringFormat={}{0} продуктов}"
+                                       FontSize="12" Foreground="#999999" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="+" FontSize="24" FontWeight="Bold"
+                                Width="40" Height="40"
+                                Background="#FF9800" Foreground="White" BorderThickness="0"
+                                Cursor="Hand"
+                                Style="{StaticResource RoundedSmallButton}"
+                                Command="{Binding ShowAddMealCommand}"
+                                CommandParameter="Перекус"/>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="White" Padding="20">
+            <StackPanel>
+                <TextBlock Text="Всего за день" FontSize="14" Foreground="#666666"/>
+                <TextBlock Text="{Binding TotalCalories, StringFormat={}{0} ккал}"
+                           FontSize="28" FontWeight="Bold" Foreground="#4CAF50"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Background="#F5F5F5" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="↶" FontSize="24" FontWeight="Bold"
+                        Height="60" Margin="0"
+                        Background="#2196F3" Foreground="White" BorderThickness="0"
+                        Cursor="Hand" Command="{Binding UndoCommand}"
+                        IsEnabled="{Binding RelativeSource={RelativeSource Self}, Path=Command.CanExecute, Mode=OneWay}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Border" Background="{TemplateBinding Background}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    BorderBrush="{TemplateBinding BorderBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Border" Property="Opacity" Value="0.3"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Button Grid.Column="2" Content="↷" FontSize="24" FontWeight="Bold"
+                        Height="60" Margin="0"
+                        Background="#4CAF50" Foreground="White" BorderThickness="0"
+                        Cursor="Hand" Command="{Binding RedoCommand}"
+                        IsEnabled="{Binding RelativeSource={RelativeSource Self}, Path=Command.CanExecute, Mode=OneWay}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Border" Background="{TemplateBinding Background}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    BorderBrush="{TemplateBinding BorderBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Border" Property="Opacity" Value="0.3"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>
